@@ -1,0 +1,16 @@
+spring:
+  data:
+    redis:
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:true}
+
+app:
+  cors:
+    allow-credentials: true
+  open-api:
+    public-access: false
+
+management:
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACING_SAMPLE_RATE:0.5}

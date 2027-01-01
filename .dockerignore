@@ -1,0 +1,9 @@
+.git
+.gitignore
+.gradle
+build
+k8s
+docs
+README.md
+*.log
+.env

@@ -1,0 +1,22 @@
+app:
+  services:
+    identity:
+      uri: ${IDENTITY_SERVICE_URL:http://localhost:8081}
+    marketplace:
+      uri: ${MARKETPLACE_SERVICE_URL:http://localhost:8082}
+    report:
+      uri: ${REPORT_SERVICE_URL:http://localhost:8083}
+    ai:
+      uri: ${AI_SERVICE_URL:http://localhost:8084}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173,http://localhost:8081}
+    allow-credentials: true
+  open-api:
+    public-access: true
+  rate-limits:
+    key-pepper: ${RATE_LIMIT_KEY_PEPPER:local-dev-only-pepper-change-in-production-32chars}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0

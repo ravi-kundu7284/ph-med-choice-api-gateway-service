@@ -1,0 +1,33 @@
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      ssl:
+        enabled: false
+
+app:
+  jwt:
+    issuer: https://identity.medchoice.test
+    audience: medchoice-platform-test
+    jwk-set-uri: ""
+  cors:
+    allowed-origins: https://admin.medchoice.test,https://lab.medchoice.test
+    allow-credentials: true
+  open-api:
+    public-access: false
+  rate-limits:
+    enabled: false
+    key-pepper: test-pepper-for-hmac-key-derivation-only-32chars
+  timeouts:
+    connect-timeout: 1s
+    default-response-timeout: 2s
+  services:
+    identity:
+      response-timeout: 1s
+    marketplace:
+      response-timeout: 1s
+    report:
+      response-timeout: 1s
+    ai:
+      response-timeout: 1s

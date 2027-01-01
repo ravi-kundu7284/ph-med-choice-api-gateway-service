@@ -1,0 +1,145 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+  max-http-request-header-size: 16KB
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+
+spring:
+  application:
+    name: ph-med-choice-api-gateway
+  main:
+    web-application-type: reactive
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      username: ${REDIS_USERNAME:}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:false}
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: ${GATEWAY_CONNECT_TIMEOUT_MS:3000}
+        response-timeout: ${GATEWAY_RESPONSE_TIMEOUT:10s}
+        pool:
+          type: fixed
+          max-connections: ${GATEWAY_POOL_MAX_CONNECTIONS:200}
+          acquire-timeout: 3000
+          max-idle-time: 30s
+          max-life-time: 300s
+      filter:
+        request-rate-limiter:
+          deny-empty-key: true
+      default-filters:
+        - RemoveRequestHeader=Proxy
+        - RemoveRequestHeader=X-Powered-By
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_UNIQUE
+      globalcors:
+        add-to-simple-url-handler-mapping: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,gateway,redis
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACING_SAMPLE_RATE:0.1}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+springdoc:
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${OPENAPI_ENABLED:true}
+    path: /swagger-ui.html
+    urls:
+      - name: gateway
+        url: /v3/api-docs
+      - name: identity-partner-service
+        url: /api/v1/identity/v3/api-docs
+      - name: marketplace-order-service
+        url: /api/v1/marketplace/v3/api-docs
+      - name: report-settlement-service
+        url: /api/v1/reports/v3/api-docs
+      - name: ai-processing-service
+        url: /api/v1/ai/openapi.json
+
+app:
+  services:
+    identity:
+      uri: ${IDENTITY_SERVICE_URL:http://identity-service:8081}
+      response-timeout: ${IDENTITY_RESPONSE_TIMEOUT:8s}
+    marketplace:
+      uri: ${MARKETPLACE_SERVICE_URL:http://marketplace-service:8082}
+      response-timeout: ${MARKETPLACE_RESPONSE_TIMEOUT:10s}
+    report:
+      uri: ${REPORT_SERVICE_URL:http://report-service:8083}
+      response-timeout: ${REPORT_RESPONSE_TIMEOUT:15s}
+    ai:
+      uri: ${AI_SERVICE_URL:http://ai-service:8084}
+      response-timeout: ${AI_RESPONSE_TIMEOUT:30s}
+  jwt:
+    issuer: ${JWT_ISSUER:https://identity.medchoice.internal}
+    audience: ${JWT_AUDIENCE:medchoice-platform}
+    jwk-set-uri: ${JWT_JWK_SET_URI:http://identity-service:8081/.well-known/jwks.json}
+    public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+    allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
+  open-api:
+    public-access: ${OPENAPI_PUBLIC_ACCESS:false}
+  timeouts:
+    connect-timeout: ${GATEWAY_CONNECT_TIMEOUT:3s}
+    default-response-timeout: ${GATEWAY_RESPONSE_TIMEOUT:10s}
+  rate-limits:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    key-pepper: ${RATE_LIMIT_KEY_PEPPER}
+    otp-send:
+      replenish-rate: ${RL_OTP_SEND_REPLENISH:1}
+      burst-capacity: ${RL_OTP_SEND_BURST:3}
+    otp-verify:
+      replenish-rate: ${RL_OTP_VERIFY_REPLENISH:2}
+      burst-capacity: ${RL_OTP_VERIFY_BURST:5}
+    auth:
+      replenish-rate: ${RL_AUTH_REPLENISH:5}
+      burst-capacity: ${RL_AUTH_BURST:10}
+    search:
+      replenish-rate: ${RL_SEARCH_REPLENISH:20}
+      burst-capacity: ${RL_SEARCH_BURST:40}
+    booking:
+      replenish-rate: ${RL_BOOKING_REPLENISH:3}
+      burst-capacity: ${RL_BOOKING_BURST:6}
+    report:
+      replenish-rate: ${RL_REPORT_REPLENISH:5}
+      burst-capacity: ${RL_REPORT_BURST:10}
+    ai:
+      replenish-rate: ${RL_AI_REPLENISH:2}
+      burst-capacity: ${RL_AI_BURST:5}
+    admin:
+      replenish-rate: ${RL_ADMIN_REPLENISH:5}
+      burst-capacity: ${RL_ADMIN_BURST:10}

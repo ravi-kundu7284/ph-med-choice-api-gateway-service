@@ -1,0 +1,15 @@
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.log
+*.class
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+.env
+*.pem
+*.key
+.DS_Store
+Thumbs.db
