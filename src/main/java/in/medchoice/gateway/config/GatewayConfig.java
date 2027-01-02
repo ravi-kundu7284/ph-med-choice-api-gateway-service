@@ -125,6 +125,33 @@ public class GatewayConfig {
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, props.services().identity().responseTimeout().toMillis())
                         .uri(identityUri))
 
+                // 3b. Direct backend auth & partner routes (matches identity-partner-service paths)
+                .route("identity-auth-direct", r -> r
+                        .path("/api/v1/auth/**")
+                        .filters(f -> {
+                            if (rl) f.requestRateLimiter(c -> c.setRateLimiter(authRateLimiter)
+                                    .setKeyResolver(ipKeyResolver).setDenyEmptyKey(true));
+                            return f.circuitBreaker(c -> c.setName("identity-cb")
+                                    .setFallbackUri("forward:/internal/fallback/identity"));
+                        })
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, props.services().identity().responseTimeout().toMillis())
+                        .uri(identityUri))
+
+                .route("identity-partners-direct", r -> r
+                        .path("/api/v1/partners/**")
+                        .filters(f -> {
+                            if (rl) f.requestRateLimiter(c -> c.setRateLimiter(searchRateLimiter)
+                                    .setKeyResolver(userOrIpKeyResolver).setDenyEmptyKey(true));
+                            f.retry(rc -> rc.setRetries(2)
+                                    .setMethods(HttpMethod.GET, HttpMethod.HEAD)
+                                    .setStatuses(HttpStatus.BAD_GATEWAY, HttpStatus.SERVICE_UNAVAILABLE, HttpStatus.GATEWAY_TIMEOUT)
+                                    .setBackoff(Duration.ofMillis(100), Duration.ofMillis(400), 2, true));
+                            return f.circuitBreaker(c -> c.setName("identity-cb")
+                                    .setFallbackUri("forward:/internal/fallback/identity"));
+                        })
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, props.services().identity().responseTimeout().toMillis())
+                        .uri(identityUri))
+
                 // 4. Identity admin (stricter limit, NO retry on mutations)
                 .route("identity-admin", r -> r
                         .path("/api/v1/identity/admin/**")
@@ -224,6 +251,22 @@ public class GatewayConfig {
 
                 .route("marketplace-service", r -> r
                         .path("/api/v1/marketplace/**")
+                        .filters(f -> {
+                            if (rl) f.requestRateLimiter(c -> c.setRateLimiter(searchRateLimiter)
+                                    .setKeyResolver(userOrIpKeyResolver).setDenyEmptyKey(true));
+                            f.retry(rc -> rc.setRetries(2)
+                                    .setMethods(HttpMethod.GET, HttpMethod.HEAD)
+                                    .setStatuses(HttpStatus.BAD_GATEWAY, HttpStatus.SERVICE_UNAVAILABLE, HttpStatus.GATEWAY_TIMEOUT)
+                                    .setBackoff(Duration.ofMillis(100), Duration.ofMillis(400), 2, true));
+                            return f.circuitBreaker(c -> c.setName("marketplace-cb")
+                                    .setFallbackUri("forward:/internal/fallback/marketplace"));
+                        })
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, props.services().marketplace().responseTimeout().toMillis())
+                        .uri(marketplaceUri))
+
+                // 9b. Direct catalog route (matches marketplace-order-service paths)
+                .route("marketplace-catalog-direct", r -> r
+                        .path("/api/v1/catalog/**")
                         .filters(f -> {
                             if (rl) f.requestRateLimiter(c -> c.setRateLimiter(searchRateLimiter)
                                     .setKeyResolver(userOrIpKeyResolver).setDenyEmptyKey(true));
