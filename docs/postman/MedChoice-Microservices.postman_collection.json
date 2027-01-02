@@ -1,0 +1,594 @@
+{
+  "info": {
+    "_postman_id": "a7f2c900-4b11-4d89-9b30-medchoice0001",
+    "name": "MedChoice Microservices Platform",
+    "description": "Complete API collection for MedChoice: API Gateway (8080), Identity & Partner Service (8081), Marketplace & Order Service (8082), Report & Settlement Service (8083), and AI Processing FastAPI routes via Gateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{accessToken}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "0. Health & OpenAPI Docs",
+      "item": [
+        {
+          "name": "Gateway - Liveness",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{gatewayUrl}}/actuator/health/liveness" }
+        },
+        {
+          "name": "Gateway - Readiness",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{gatewayUrl}}/actuator/health/readiness" }
+        },
+        {
+          "name": "Gateway - OpenAPI JSON",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{gatewayUrl}}/v3/api-docs" }
+        },
+        {
+          "name": "Identity - Liveness",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{identityUrl}}/actuator/health/liveness" }
+        },
+        {
+          "name": "Identity - Readiness",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{identityUrl}}/actuator/health/readiness" }
+        },
+        {
+          "name": "Identity - OpenAPI JSON",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{identityUrl}}/v3/api-docs" }
+        },
+        {
+          "name": "Identity - JWKS Public Keys",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{identityUrl}}/.well-known/jwks.json" }
+        },
+        {
+          "name": "Marketplace - Liveness",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{marketplaceUrl}}/actuator/health/liveness" }
+        },
+        {
+          "name": "Marketplace - Readiness",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{marketplaceUrl}}/actuator/health/readiness" }
+        },
+        {
+          "name": "Marketplace - OpenAPI JSON",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{marketplaceUrl}}/v3/api-docs" }
+        },
+        {
+          "name": "Report & Settlement - Liveness",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{settlementUrl}}/actuator/health/liveness" }
+        },
+        {
+          "name": "Report & Settlement - Readiness",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{settlementUrl}}/actuator/health/readiness" }
+        },
+        {
+          "name": "Report & Settlement - OpenAPI JSON",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{settlementUrl}}/v3/api-docs" }
+        }
+      ]
+    },
+    {
+      "name": "1. Identity & Partner Service (8081)",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\",\n  \"fullName\": \"Demo Patient\",\n  \"role\": \"CUSTOMER\"\n}"
+            },
+            "url": "{{identityUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Register Partner User",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{partnerEmail}}\",\n  \"password\": \"{{partnerPassword}}\",\n  \"fullName\": \"Demo Partner Owner\",\n  \"role\": \"PARTNER\"\n}"
+            },
+            "url": "{{identityUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login (Saves accessToken & refreshToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  if (data && data.accessToken) pm.environment.set('accessToken', data.accessToken);",
+                  "  if (data && data.refreshToken) pm.environment.set('refreshToken', data.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+            },
+            "url": "{{identityUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Refresh Token (Saves rotated tokens)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  if (data && data.accessToken) pm.environment.set('accessToken', data.accessToken);",
+                  "  if (data && data.refreshToken) pm.environment.set('refreshToken', data.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{identityUrl}}/api/v1/auth/refresh"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Correlation-Id", "value": "{{$guid}}" }],
+            "url": "{{identityUrl}}/api/v1/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{identityUrl}}/api/v1/auth/logout"
+          }
+        },
+        {
+          "name": "Create Partner (PARTNER/ADMIN, Idempotent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  if (data && data.id) pm.environment.set('partnerId', data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessCode\": \"MC-LAB-01\",\n  \"legalName\": \"MedChoice Diagnostics Inc.\",\n  \"licenseNumber\": \"FDA-2027-001\",\n  \"contactEmail\": \"ops@medchoice-lab.ph\",\n  \"commissionBps\": 1000,\n  \"currency\": \"PHP\",\n  \"payoutAccountRef\": \"tok_payout_lab_01\"\n}"
+            },
+            "url": "{{identityUrl}}/api/v1/partners"
+          }
+        },
+        {
+          "name": "List Partners",
+          "request": {
+            "method": "GET",
+            "url": "{{identityUrl}}/api/v1/partners?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get Partner by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{identityUrl}}/api/v1/partners/{{partnerId}}"
+          }
+        },
+        {
+          "name": "Approve Partner (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{identityUrl}}/api/v1/partners/{{partnerId}}/approve"
+          }
+        },
+        {
+          "name": "Suspend Partner (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{identityUrl}}/api/v1/partners/{{partnerId}}/suspend"
+          }
+        },
+        {
+          "name": "Update Partner Commission (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commissionBps\": 1250,\n  \"expectedVersion\": 0\n}"
+            },
+            "url": "{{identityUrl}}/api/v1/partners/{{partnerId}}/commission"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Marketplace & Order Service (8082)",
+      "item": [
+        {
+          "name": "Browse Active Products (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{marketplaceUrl}}/api/v1/catalog/products?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get Product by ID (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{marketplaceUrl}}/api/v1/catalog/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Create Product (PARTNER/ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  if (data && data.id) pm.environment.set('productId', data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": \"{{partnerId}}\",\n  \"sku\": \"LAB-CBC-01\",\n  \"name\": \"Complete Blood Count (CBC)\",\n  \"description\": \"Standard diagnostic blood panel\",\n  \"unitPrice\": 450.00,\n  \"taxRateBps\": 1200,\n  \"stockQty\": 100\n}"
+            },
+            "url": "{{marketplaceUrl}}/api/v1/catalog/products"
+          }
+        },
+        {
+          "name": "Update Product Stock (PARTNER/ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stockQty\": 120,\n  \"expectedVersion\": 0\n}"
+            },
+            "url": "{{marketplaceUrl}}/api/v1/catalog/products/{{productId}}/stock"
+          }
+        },
+        {
+          "name": "Place Order (CUSTOMER, Idempotent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  if (data && data.id) pm.environment.set('orderId', data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": \"{{partnerId}}\",\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"quantity\": 2 }\n  ],\n  \"discountAmount\": 0.00\n}"
+            },
+            "url": "{{marketplaceUrl}}/api/v1/orders"
+          }
+        },
+        {
+          "name": "List Orders (Scoped by Role)",
+          "request": {
+            "method": "GET",
+            "url": "{{marketplaceUrl}}/api/v1/orders?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{marketplaceUrl}}/api/v1/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "Confirm Order (PARTNER/ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{marketplaceUrl}}/api/v1/orders/{{orderId}}/confirm"
+          }
+        },
+        {
+          "name": "Fulfill Order (PARTNER/ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{marketplaceUrl}}/api/v1/orders/{{orderId}}/fulfill"
+          }
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Customer requested cancellation\"\n}"
+            },
+            "url": "{{marketplaceUrl}}/api/v1/orders/{{orderId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Report & Settlement Service (8083)",
+      "item": [
+        {
+          "name": "Generate Settlement Batch (FINANCE_OPS/ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  if (data && data.id) pm.environment.set('batchId', data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": \"{{partnerId}}\",\n  \"periodStart\": \"{{reportFrom}}\",\n  \"periodEnd\": \"{{reportTo}}\"\n}"
+            },
+            "url": "{{settlementUrl}}/api/v1/settlements/batches"
+          }
+        },
+        {
+          "name": "List Settlement Batches",
+          "request": {
+            "method": "GET",
+            "url": "{{settlementUrl}}/api/v1/settlements/batches?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get Settlement Batch by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{settlementUrl}}/api/v1/settlements/batches/{{batchId}}"
+          }
+        },
+        {
+          "name": "Approve Batch (Maker-Checker: different user)",
+          "request": {
+            "method": "POST",
+            "url": "{{settlementUrl}}/api/v1/settlements/batches/{{batchId}}/approve"
+          }
+        },
+        {
+          "name": "Mark Batch Paid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payoutReference\": \"ACH-20270102-0001\"\n}"
+            },
+            "url": "{{settlementUrl}}/api/v1/settlements/batches/{{batchId}}/mark-paid"
+          }
+        },
+        {
+          "name": "Partner Financial Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{settlementUrl}}/api/v1/reports/partners/{{partnerId}}/summary?from={{reportFrom}}&to={{reportTo}}"
+          }
+        },
+        {
+          "name": "Partner Ledger Entries",
+          "request": {
+            "method": "GET",
+            "url": "{{settlementUrl}}/api/v1/reports/partners/{{partnerId}}/ledger?page=0&size=20"
+          }
+        },
+        {
+          "name": "Reconciliation Report (ADMIN/FINANCE_OPS)",
+          "request": {
+            "method": "GET",
+            "url": "{{settlementUrl}}/api/v1/reports/reconciliation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. API Gateway Routes (8080)",
+      "item": [
+        {
+          "name": "Gateway -> Send OTP (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+919876543210\"\n}"
+            },
+            "url": "{{gatewayUrl}}/api/v1/identity/auth/send-otp"
+          }
+        },
+        {
+          "name": "Gateway -> Verify OTP (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+919876543210\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": "{{gatewayUrl}}/api/v1/identity/auth/verify-otp"
+          }
+        },
+        {
+          "name": "Gateway -> Refresh Token (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{gatewayUrl}}/api/v1/identity/auth/refresh"
+          }
+        },
+        {
+          "name": "Gateway -> Orders (Routed to Marketplace)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Correlation-Id", "value": "{{$guid}}" }],
+            "url": "{{gatewayUrl}}/api/v1/orders?page=0&size=20"
+          }
+        },
+        {
+          "name": "Gateway -> Marketplace Search",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Correlation-Id", "value": "{{$guid}}" }],
+            "url": "{{gatewayUrl}}/api/v1/marketplace/catalog/products?page=0&size=20"
+          }
+        },
+        {
+          "name": "Gateway -> Payments (No Auto-Retry)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\"\n}"
+            },
+            "url": "{{gatewayUrl}}/api/v1/payments/charge"
+          }
+        },
+        {
+          "name": "Gateway -> Collections (COLLECTOR/LAB_ADMIN/ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{gatewayUrl}}/api/v1/collections/assigned"
+          }
+        },
+        {
+          "name": "Gateway -> Reports Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{gatewayUrl}}/api/v1/reports/partners/{{partnerId}}/summary?from={{reportFrom}}&to={{reportTo}}"
+          }
+        },
+        {
+          "name": "Gateway -> Settlements Batches (LAB_ADMIN/ADMIN)",
+          "request": {
+            "method": "GET",
+            "url": "{{gatewayUrl}}/api/v1/settlements/batches?page=0&size=20"
+          }
+        },
+        {
+          "name": "Gateway -> AI Summarize (FastAPI Route, :8084)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reportId\": \"sample-report-001\"\n}"
+            },
+            "url": "{{gatewayUrl}}/api/v1/ai/summarize"
+          }
+        }
+      ]
+    }
+  ]
+}

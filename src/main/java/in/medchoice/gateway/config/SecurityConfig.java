@@ -75,13 +75,13 @@ public class SecurityConfig {
                     ).hasAnyRole("ADMIN", "SUPER_ADMIN");
 
                     auth.pathMatchers("/api/v1/settlements/**")
-                            .hasAnyRole("ADMIN", "SUPER_ADMIN", "LAB_ADMIN");
+                            .hasAnyRole("ADMIN", "SUPER_ADMIN", "FINANCE_OPS", "LAB_ADMIN", "PARTNER");
 
                     auth.pathMatchers("/api/v1/collections/**")
                             .hasAnyRole("COLLECTOR", "LAB_ADMIN", "LAB_STAFF", "SUPPORT_AGENT", "ADMIN", "SUPER_ADMIN");
 
                     auth.pathMatchers("/api/v1/reports/**")
-                            .hasAnyRole("PATIENT", "COLLECTOR", "LAB_ADMIN", "LAB_STAFF", "SUPPORT_AGENT", "ADMIN", "SUPER_ADMIN");
+                            .hasAnyRole("PATIENT", "CUSTOMER", "PARTNER", "FINANCE_OPS", "COLLECTOR", "LAB_ADMIN", "LAB_STAFF", "SUPPORT_AGENT", "ADMIN", "SUPER_ADMIN");
 
                     auth.anyExchange().authenticated();
                 })
