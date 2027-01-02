@@ -40,8 +40,9 @@ spring:
           deny-empty-key: true
       default-filters:
         - RemoveRequestHeader=Proxy
+        - RemoveRequestHeader=Origin
         - RemoveRequestHeader=X-Powered-By
-        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_UNIQUE
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_FIRST
       globalcors:
         add-to-simple-url-handler-mapping: false
 

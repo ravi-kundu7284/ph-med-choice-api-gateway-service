@@ -44,6 +44,7 @@ public class IdentityHeaderSanitizerFilter implements GlobalFilter, Ordered {
         HttpHeaders sanitized = new HttpHeaders();
         sanitized.putAll(exchange.getRequest().getHeaders());
         HeaderConstants.UNTRUSTED_CLIENT_IDENTITY_HEADERS.forEach(sanitized::remove);
+        sanitized.remove(HttpHeaders.ORIGIN);
         return wrap(exchange, sanitized);
     }
 
@@ -52,6 +53,7 @@ public class IdentityHeaderSanitizerFilter implements GlobalFilter, Ordered {
         HttpHeaders sanitized = new HttpHeaders();
         sanitized.putAll(exchange.getRequest().getHeaders());
         HeaderConstants.UNTRUSTED_CLIENT_IDENTITY_HEADERS.forEach(sanitized::remove);
+        sanitized.remove(HttpHeaders.ORIGIN);
 
         if (jwt.getSubject() != null && !jwt.getSubject().isBlank()) {
             sanitized.set(HeaderConstants.USER_ID, jwt.getSubject());
