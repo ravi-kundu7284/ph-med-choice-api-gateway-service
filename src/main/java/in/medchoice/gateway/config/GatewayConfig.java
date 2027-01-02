@@ -137,6 +137,17 @@ public class GatewayConfig {
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, props.services().identity().responseTimeout().toMillis())
                         .uri(identityUri))
 
+                .route("identity-me-direct", r -> r
+                        .path("/api/v1/me/**")
+                        .filters(f -> {
+                            if (rl) f.requestRateLimiter(c -> c.setRateLimiter(searchRateLimiter)
+                                    .setKeyResolver(userOrIpKeyResolver).setDenyEmptyKey(true));
+                            return f.circuitBreaker(c -> c.setName("identity-cb")
+                                    .setFallbackUri("forward:/internal/fallback/identity"));
+                        })
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, props.services().identity().responseTimeout().toMillis())
+                        .uri(identityUri))
+
                 .route("identity-partners-direct", r -> r
                         .path("/api/v1/partners/**")
                         .filters(f -> {
@@ -264,7 +275,18 @@ public class GatewayConfig {
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, props.services().marketplace().responseTimeout().toMillis())
                         .uri(marketplaceUri))
 
-                // 9b. Direct catalog route (matches marketplace-order-service paths)
+                // 9b. Direct catalog & prescription routes (matches marketplace-order-service paths)
+                .route("marketplace-prescriptions-direct", r -> r
+                        .path("/api/v1/prescriptions/**")
+                        .filters(f -> {
+                            if (rl) f.requestRateLimiter(c -> c.setRateLimiter(bookingRateLimiter)
+                                    .setKeyResolver(userOrIpKeyResolver).setDenyEmptyKey(true));
+                            return f.circuitBreaker(c -> c.setName("marketplace-cb")
+                                    .setFallbackUri("forward:/internal/fallback/marketplace"));
+                        })
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, props.services().marketplace().responseTimeout().toMillis())
+                        .uri(marketplaceUri))
+
                 .route("marketplace-catalog-direct", r -> r
                         .path("/api/v1/catalog/**")
                         .filters(f -> {

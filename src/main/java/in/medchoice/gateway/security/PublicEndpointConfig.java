@@ -22,6 +22,7 @@ public final class PublicEndpointConfig {
     public static final List<String> PUBLIC_GET_PATHS = List.of(
             "/actuator/health",
             "/actuator/health/**",
+            "/api/v1/catalog/labs",
             "/api/v1/catalog/products",
             "/api/v1/catalog/products/**"
     );
