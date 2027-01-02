@@ -21,6 +21,9 @@ import java.util.Set;
 public class JwtRoleConverter implements Converter<Jwt, Flux<GrantedAuthority>> {
     public static final Set<String> APPROVED_ROLES = Set.of(
             "PATIENT",
+            "CUSTOMER",
+            "PARTNER",
+            "FINANCE_OPS",
             "COLLECTOR",
             "LAB_ADMIN",
             "LAB_STAFF",
